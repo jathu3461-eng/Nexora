@@ -20,7 +20,21 @@ const PORT = process.env.PORT || 5000;
 connectDB();
 
 // Global Middleware
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000' }));
+const allowedOrigins = [
+  process.env.FRONTEND_URL || 'http://localhost:3000',
+  'https://nexorawebsite.vercel.app',
+  /\.vercel\.app$/,
+];
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const allowed = allowedOrigins.some(o =>
+      typeof o === 'string' ? o === origin : o.test(origin)
+    );
+    callback(null, allowed);
+  },
+  credentials: true
+}));
 app.use(express.json());
 
 import authRoutes from './routes/authRoutes';
